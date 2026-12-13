@@ -1,0 +1,20 @@
+Offline image analysis in 叠景
+
+1. anime.onnx
+   SkyTNT, Anime Segmentation, IS-Net with intermediate supervision.
+   Project: https://github.com/SkyTNT/anime-segmentation
+   Distribution: https://huggingface.co/skytnt/anime-seg/blob/main/isnetis.onnx
+   SHA-256 f15622d853e8260172812b657053460e20806f04b9e05147d49af7bed31a6e99
+   File unmodified except for local name. Apache License 2.0.
+
+2. depth-small.onnx
+   Depth Anything V2 Small by Lihe Yang, Bingyi Kang, Zilong Huang, Zhen Zhao,
+   Xiaogang Xu, Jiashi Feng and Hengshuang Zhao. ONNX Community quantized model.
+   Original: https://huggingface.co/depth-anything/Depth-Anything-V2-Small
+   Distribution: https://huggingface.co/onnx-community/depth-anything-v2-small/blob/main/onnx/model_quantized.onnx
+   SHA-256 fcf51f1b230362b28690bb9d1809bf0431f29cad20534e3f589bd7285547f20d
+   File unmodified except for local name. Apache License 2.0.
+
+The Apache License 2.0 is included in LICENSE.txt.
+Both networks run in a local Web Worker using the packaged ONNX Runtime Web.
+The runtime and its notices are in ../portrait/. There are no runtime downloads.

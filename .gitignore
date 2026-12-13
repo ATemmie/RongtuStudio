@@ -1,0 +1,29 @@
+# Local data and credentials
+.env*
+*.key
+*.pem
+*.pfx
+*.p12
+*.db*
+*.sqlite*
+*.log
+*.tmp
+*.user
+*.suo
+*.diejing
+作品/
+WebView/
+CodexJobs/
+.vs/
+.vscode/
+# Windows release and locally restored dependencies
+*.exe
+*.exe.config
+*.pdb
+*.zip
+*.onnx
+/runtime/
+/bin/
+/obj/
+Thumbs.db
+Desktop.ini

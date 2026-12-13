@@ -1,0 +1,409 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; connect-src 'self' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'">
+  <title>叠景 · 溶图工作室</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="portrait-light.js"></script>
+  <script defer src="scene-kit.js"></script>
+  <script defer src="light-shader.js"></script>
+  <script defer src="software-light.js"></script>
+  <script defer src="studio-light.js"></script>
+  <script defer src="vision.js"></script>
+  <script defer src="drafts.js"></script>
+  <script defer src="engine.js"></script>
+  <script defer src="portrait-seg.js"></script>
+  <script defer src="subject.js"></script>
+  <script defer src="project.js"></script>
+  <script defer src="ai.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <!-- Tabler Icons. MIT License
+
+Copyright (c) 2020-2025 Paweł Kuna
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE. -->
+  <svg class="icon-defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><defs>
+<symbol id="i-adjustments-horizontal" viewBox="0 0 24 24"><path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+  <path d="M14 6m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" />
+  <path d="M4 6l8 0" />
+  <path d="M16 6l4 0" />
+  <path d="M8 12m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" />
+  <path d="M4 12l2 0" />
+  <path d="M10 12l10 0" />
+  <path d="M17 18m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" />
+  <path d="M4 18l11 0" />
+  <path d="M19 18l1 0" /></symbol>
+<symbol id="i-arrow-back-up" viewBox="0 0 24 24"><path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+  <path d="M9 14l-4 -4l4 -4" />
+  <path d="M5 10h11a4 4 0 1 1 0 8h-1" /></symbol>
+<symbol id="i-arrow-forward-up" viewBox="0 0 24 24"><path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+  <path d="M15 14l4 -4l-4 -4" />
+  <path d="M19 10h-11a4 4 0 1 0 0 8h1" /></symbol>
+<symbol id="i-arrows-exchange" viewBox="0 0 24 24"><path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+  <path d="M7 10h14l-4 -4" />
+  <path d="M17 14h-14l4 4" /></symbol>
+<symbol id="i-arrows-move" viewBox="0 0 24 24"><path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+  <path d="M18 9l3 3l-3 3" />
+  <path d="M15 12h6" />
+  <path d="M6 9l-3 3l3 3" />
+  <path d="M3 12h6" />
+  <path d="M9 18l3 3l3 -3" />
+  <path d="M12 15v6" />
+  <path d="M15 6l-3 -3l-3 3" />
+  <path d="M12 3v6" /></symbol>
+<symbol id="i-aspect-ratio" viewBox="0 0 24 24"><path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+  <path d="M3 5m0 2a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2z" />
+  <path d="M7 12v-3h3" />
+  <path d="M17 12v3h-3" /></symbol>
+<symbol id="i-brush" viewBox="0 0 24 24"><path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+  <path d="M3 21v-4a4 4 0 1 1 4 4h-4" />
+  <path d="M21 3a16 16 0 0 0 -12.8 10.2" />
+  <path d="M21 3a16 16 0 0 1 -10.2 12.8" />
+  <path d="M10.6 9a9 9 0 0 1 4.4 4.4" /></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+  <path d="M5 12l5 5l10 -10" /></symbol>
+<symbol id="i-chevron-down" viewBox="0 0 24 24"><path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+  <path d="M6 9l6 6l6 -6" /></symbol>
+<symbol id="i-device-floppy" viewBox="0 0 24 24"><path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+  <path d="M6 4h10l4 4v10a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2" />
+  <path d="M12 14m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" />
+  <path d="M14 4l0 4l-6 0l0 -4" /></symbol>
+<symbol id="i-download" viewBox="0 0 24 24"><path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+  <path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2 -2v-2" />
+  <path d="M7 11l5 5l5 -5" />
+  <path d="M12 4l0 12" /></symbol>
+<symbol id="i-eraser" viewBox="0 0 24 24"><path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+  <path d="M19 20h-10.5l-4.21 -4.3a1 1 0 0 1 0 -1.41l10 -10a1 1 0 0 1 1.41 0l5 5a1 1 0 0 1 0 1.41l-9.2 9.3" />
+  <path d="M18 13.3l-6.3 -6.3" /></symbol>
+<symbol id="i-eye" viewBox="0 0 24 24"><path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+  <path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" />
+  <path d="M21 12c-2.4 4 -5.4 6 -9 6c-3.6 0 -6.6 -2 -9 -6c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6" /></symbol>
+<symbol id="i-focus-2" viewBox="0 0 24 24"><path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+  <circle cx="12" cy="12" r=".5" fill="currentColor" />
+  <path d="M12 12m-7 0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0" />
+  <path d="M12 3l0 2" />
+  <path d="M3 12l2 0" />
+  <path d="M12 19l0 2" />
+  <path d="M19 12l2 0" /></symbol>
+<symbol id="i-folder-open" viewBox="0 0 24 24"><path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+  <path d="M5 19l2.757 -7.351a1 1 0 0 1 .936 -.649h12.307a1 1 0 0 1 .986 1.164l-.996 5.211a2 2 0 0 1 -1.964 1.625h-14.026a2 2 0 0 1 -2 -2v-11a2 2 0 0 1 2 -2h4l3 3h7a2 2 0 0 1 2 2v2" /></symbol>
+<symbol id="i-help-circle" viewBox="0 0 24 24"><path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+  <path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0" />
+  <path d="M12 16v.01" />
+  <path d="M12 13a2 2 0 0 0 .914 -3.782a1.98 1.98 0 0 0 -2.414 .483" /></symbol>
+<symbol id="i-photo-plus" viewBox="0 0 24 24"><path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+  <path d="M15 8h.01" />
+  <path d="M12.5 21h-6.5a3 3 0 0 1 -3 -3v-12a3 3 0 0 1 3 -3h12a3 3 0 0 1 3 3v6.5" />
+  <path d="M3 16l5 -5c.928 -.893 2.072 -.893 3 0l4 4" />
+  <path d="M14 14l1 -1c.67 -.644 1.45 -.824 2.182 -.54" />
+  <path d="M16 19h6" />
+  <path d="M19 16v6" /></symbol>
+<symbol id="i-stack-2" viewBox="0 0 24 24"><path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+  <path d="M12 4l-8 4l8 4l8 -4l-8 -4" />
+  <path d="M4 12l8 4l8 -4" />
+  <path d="M4 16l8 4l8 -4" /></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+  <path d="M18 6l-12 12" />
+  <path d="M6 6l12 12" /></symbol>
+<symbol id="i-sparkles" viewBox="0 0 24 24"><path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+  <path d="M16 18a2 2 0 0 1 2 2a2 2 0 0 1 2 -2a2 2 0 0 1 -2 -2a2 2 0 0 1 -2 2zm0 -12a2 2 0 0 1 2 2a2 2 0 0 1 2 -2a2 2 0 0 1 -2 -2a2 2 0 0 1 -2 2zm-7 12a6 6 0 0 1 6 -6a6 6 0 0 1 -6 -6a6 6 0 0 1 -6 6a6 6 0 0 1 6 6z" /></symbol>
+<symbol id="i-link" viewBox="0 0 24 24"><path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+  <path d="M9 15l6 -6" />
+  <path d="M11 6l.463 -.536a5 5 0 0 1 7.071 7.072l-.534 .464" />
+  <path d="M13 18l-.397 .534a5.068 5.068 0 0 1 -7.127 0a4.972 4.972 0 0 1 0 -7.071l.524 -.463" /></symbol>
+<symbol id="i-wand" viewBox="0 0 24 24"><path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+  <path d="M6 21l15 -15l-3 -3l-15 15l3 3" />
+  <path d="M15 6l3 3" />
+  <path d="M9 3a2 2 0 0 0 2 2a2 2 0 0 0 -2 2a2 2 0 0 0 -2 -2a2 2 0 0 0 2 -2" />
+  <path d="M19 13a2 2 0 0 0 2 2a2 2 0 0 0 -2 2a2 2 0 0 0 -2 -2a2 2 0 0 0 2 -2" /></symbol>
+<symbol id="i-layout-board" viewBox="0 0 24 24"><path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+  <path d="M4 4m0 2a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2z" />
+  <path d="M4 9h8" />
+  <path d="M12 15h8" />
+  <path d="M12 4v16" /></symbol>
+<symbol id="i-layers-intersect" viewBox="0 0 24 24"><path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+  <path d="M8 4m0 2a2 2 0 0 1 2 -2h8a2 2 0 0 1 2 2v8a2 2 0 0 1 -2 2h-8a2 2 0 0 1 -2 -2z" />
+  <path d="M4 8m0 2a2 2 0 0 1 2 -2h8a2 2 0 0 1 2 2v8a2 2 0 0 1 -2 2h-8a2 2 0 0 1 -2 -2z" /></symbol>
+<symbol id="i-arrow-right" viewBox="0 0 24 24"><path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+  <path d="M5 12l14 0" />
+  <path d="M13 18l6 -6" />
+  <path d="M13 6l6 6" /></symbol>
+  <symbol id="i-maximize" viewBox="0 0 24 24"><path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+  <path d="M4 8v-2a2 2 0 0 1 2 -2h2" />
+  <path d="M4 16v2a2 2 0 0 0 2 2h2" />
+  <path d="M16 4h2a2 2 0 0 1 2 2v2" />
+  <path d="M16 20h2a2 2 0 0 0 2 -2v-2" /></symbol>
+<symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+  <symbol id="i-photo" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="m3 17 4-4 4 4m-2-2 6-6 6 6"/></symbol>
+  <symbol id="i-person" viewBox="0 0 24 24"><circle cx="12" cy="7.8" r="4.1"/><path d="M4 21v-1a8 6 0 0 1 16 0v1"/></symbol>
+  <symbol id="i-compare" viewBox="0 0 24 24"><path d="M12 2v20M9 5H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h4M15 5h4a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-4"/><path d="M15 9h3m-3 3h3m-3 3h3"/></symbol>
+  <symbol id="i-shuffle" viewBox="0 0 24 24"><path d="M5 8h14l-4-4M19 16H5l4 4"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
+  <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M20 12H4m6-6-6 6 6 6"/></symbol>
+  <symbol id="i-history" viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2 7M3 5v6h5m4-4v5l3 2"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 6h16M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2M6 6l1 14h10l1-14m-8 4v6m4-6v6"/></symbol>
+  <symbol id="i-reset" viewBox="0 0 24 24"><path d="M4 11a8 8 0 1 1 2.1 6.5M4 5v6h6"/></symbol>
+  <symbol id="i-mirror" viewBox="0 0 24 24"><path d="M12 3v2m0 4v2m0 4v2m0 3v1M3 18h6V6zm18 0h-6V6z"/></symbol>
+  <symbol id="i-frame" viewBox="0 0 24 24"><path d="M3 9V4h5m8 0h5v5m0 6v5h-5M8 20H3v-5"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-cloud" viewBox="0 0 24 24"><path d="M7 18a4.5 4.5 0 1 1 0-9 6 6 0 0 1 11.7 1A4 4 0 0 1 18 18Z"/></symbol>
+  <symbol id="i-local" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2.5"/><path d="M8 21h8M12 17v4m-3-10 2 2 4-5"/></symbol>
+  <symbol id="i-crop" viewBox="0 0 24 24"><path d="M7 3v14h14M3 7h14v14m-7-7L21 3"/></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24"><path d="M2 8l10-5 10 5-10 5zM2 12l10 5 10-5M2 16l10 5 10-5"/></symbol>
+  <symbol id="i-cursor" viewBox="0 0 24 24"><path d="M4 3l16 8-7 2-3 7z"/></symbol>
+  <symbol id="i-zoom" viewBox="0 0 24 24"><circle cx="10" cy="10" r="6.8"/><path d="M15 15l6 6M7 10h6m-3-3v6"/></symbol>
+  <symbol id="i-cut" viewBox="0 0 24 24"><path d="M3 15v-2m0-4V7a3 3 0 0 1 3-3h2m4 0h2m4 0a3 3 0 0 1 3 3v2m0 4v2m-8 5H5a2 2 0 0 1-2-2m13-5 2 2m3-4-7 7-1 3 3-1 7-7Z"/></symbol>
+  <symbol id="i-check-round" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  </defs></svg>
+  <header class="app-header">
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="sunset" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffe1a8"/><stop offset="1" stop-color="#ff9e55"/></linearGradient></defs><circle cx="25.5" cy="10.4" r="6.3" fill="url(#sunset)"/><path fill="url(#sunset)" d="M3 14.2Q3 11 6 12.3L17.2 18Q20 19.3 22.9 18L35.2 12Q37 11.3 37 13.3V19L22.8 26Q20 27.2 17 25.9L3 19Z"/><path fill="#d5834c" d="M3 22.8 17 29.5Q20 31 22.8 29.6L37 22.7V27.5Q37 29.4 35 30.4L22.9 36.3Q20 37.7 17 36.3L5.1 30.4Q3 29.5 3 27.3Z"/></svg>
+      <h1>叠景</h1>
+    </div>
+    <div class="mode-nav" role="group" aria-label="创作模式">
+      <button id="portraitMode" aria-pressed="true"><svg class="icon " aria-hidden="true"><use href="#i-person"/></svg>人物入景</button>
+      <button id="sceneryMode" aria-pressed="false"><svg class="icon " aria-hidden="true"><use href="#i-layers-intersect"/></svg>渐变拼图</button>
+    </div>
+    <nav aria-label="作品操作">
+      <button id="draftLibrary" class="nav-action" title="本机草稿" aria-label="本机草稿"><svg class="icon " aria-hidden="true"><use href="#i-history"/></svg><span>草稿</span><i hidden id="draftDot"></i></button>
+      <button id="openProject" class="nav-action" title="打开工程  Ctrl + O" aria-label="打开工程"><svg class="icon " aria-hidden="true"><use href="#i-folder-open"/></svg><span>打开</span></button>
+      <button id="saveProject" class="nav-action" title="保存工程  Ctrl + S" aria-label="保存工程"><svg class="icon " aria-hidden="true"><use href="#i-device-floppy"/></svg><span>保存</span></button>
+      <i class="rule"></i><button id="help" class="ib " aria-label="使用帮助与快捷键" title="使用帮助与快捷键"><svg class="icon " aria-hidden="true"><use href="#i-help-circle"/></svg></button>
+      <button id="export" class="export-action"><svg class="icon " aria-hidden="true"><use href="#i-download"/></svg>导出<span>图片</span></button>
+    </nav>
+  </header>
+  <main class="workspace">
+    <section class="composition" aria-label="画布与素材">
+      <div class="toolbar">
+        <div class="undo-group"><button id="undo" class="ib " aria-label="撤销  Ctrl + Z" title="撤销  Ctrl + Z"><svg class="icon " aria-hidden="true"><use href="#i-arrow-back-up"/></svg></button><button id="redo" class="ib " aria-label="重做  Ctrl + Y" title="重做  Ctrl + Y"><svg class="icon " aria-hidden="true"><use href="#i-arrow-forward-up"/></svg></button></div>
+        <div class="tools" role="group" aria-label="画布工具">
+          <button data-tool="move" aria-pressed="false" title="拖动素材和调整大小  V"><svg class="icon " aria-hidden="true"><use href="#i-arrows-move"/></svg><span>移动</span></button>
+          <button id="transformToggle" aria-pressed="false" title="显示缩放和旋转手柄，双击画面也可开启  T"><svg class="icon " aria-hidden="true"><use href="#i-crop"/></svg><span>变换</span></button>
+          <button data-tool="light" aria-pressed="false" title="在画面上放置光源  L"><svg class="icon " aria-hidden="true"><use href="#i-sun"/></svg><span>光源</span></button>
+          <button data-tool="hide" aria-pressed="false" title="擦除多余边缘  E"><svg class="icon " aria-hidden="true"><use href="#i-eraser"/></svg><span>擦除</span></button>
+          <button data-tool="restore" aria-pressed="false" title="恢复擦掉的区域  B"><svg class="icon " aria-hidden="true"><use href="#i-brush"/></svg><span>恢复</span></button>
+          <button data-tool="front" aria-pressed="false" title="把桌沿、窗框等盖到人物前面  F"><svg class="icon " aria-hidden="true"><use href="#i-layers"/></svg><span>前景</span></button>
+        </div>
+        <div class="compare-tools"><button id="compare" aria-pressed="false" title="拖动分界线对比融合效果  C"><svg class="icon " aria-hidden="true"><use href="#i-compare"/></svg><span>对比</span></button><button id="focusCanvas" class="ib " aria-label="专注画布  Tab" title="专注画布  Tab"><svg class="icon " aria-hidden="true"><use href="#i-maximize"/></svg></button></div>
+      </div>
+      <div class="stage" id="stage">
+        <div class="canvas-space" id="canvasWrap">
+          <div class="paper" id="paper">
+            <canvas id="previewCanvas" width="1" height="1" aria-label="溶图画布，可以拖动素材、光源或画笔"></canvas>
+            <div id="splitBefore" hidden><canvas id="beforeCanvas" width="1" height="1"></canvas></div>
+            <div id="splitLabels" hidden><span>融合前</span><span>融合后</span></div>
+            <div id="splitLine" role="slider" aria-label="对比位置" aria-valuemin="0" aria-valuemax="100" tabindex="0" hidden><span><svg class="icon " aria-hidden="true"><use href="#i-shuffle"/></svg></span></div>
+            <div id="lightPin" class="pin" hidden><svg class="icon " aria-hidden="true"><use href="#i-sun"/></svg></div>
+            <div id="facePin" class="pin" hidden><svg class="icon " aria-hidden="true"><use href="#i-focus-2"/></svg></div>
+            <div id="transformBox" hidden aria-label="变换框">
+              <span data-grip="nw" title="拖动等比缩放"></span><span data-grip="ne" title="拖动等比缩放"></span>
+              <span data-grip="se" title="拖动等比缩放"></span><span data-grip="sw" title="拖动等比缩放"></span>
+              <span data-grip="rotate" title="拖动旋转，按住 Shift 可每次旋转 15°"><svg class="icon " aria-hidden="true"><use href="#i-reset"/></svg></span>
+              <span id="gripValue" hidden></span>
+            </div>
+            <div id="guides" hidden><i></i><i></i></div>
+          </div>
+        </div>
+        <div id="aiCompareBar" class="result-compare floater" role="group" aria-label="比较生成结果" hidden>
+          <button id="aiShowOriginal" aria-pressed="false">原构图</button>
+          <button id="aiShowResult" aria-pressed="true">AI 结果</button>
+        </div>
+        <div id="brushBar" class="floater" hidden>
+          <button id="brushAction" aria-pressed="true">前景</button><button id="brushOpposite">擦回</button>
+          <button id="neutralBrush" title="擦掉手绘明暗，保留自动光影" hidden>抹掉</button>
+          <button id="tonePower" title="切换画笔力度" hidden>柔和</button>
+          <div class="knob "><div><label for="brushSize">大小</label><output id="brushSizeValue" for="brushSize"></output></div><input type="range" id="brushSize" min="1" max="50" step="1" title="双击滑块恢复默认值"></div>
+          <button id="resetBrush" class="ib " aria-label="清除这组笔触" title="清除这组笔触"><svg class="icon " aria-hidden="true"><use href="#i-reset"/></svg></button><button id="endBrush" class="ib " aria-label="完成修整" title="完成修整"><svg class="icon " aria-hidden="true"><use href="#i-check"/></svg></button>
+        </div>
+        <div id="pointBar" class="floater" hidden><span id="pointMessage">拖动光源</span><button id="autoPoint">跟随场景</button><button id="endPoint" class="ib " aria-label="完成设置" title="完成设置"><svg class="icon " aria-hidden="true"><use href="#i-check"/></svg></button></div>
+        <div id="dropHint" hidden>
+          <div data-drop="base"><svg class="icon " aria-hidden="true"><use href="#i-photo"/></svg><b>替换背景</b></div>
+          <div data-drop="top"><svg class="icon " aria-hidden="true"><use href="#i-person"/></svg><b>替换人物</b></div>
+          <div data-drop="both"><svg class="icon " aria-hidden="true"><use href="#i-layers"/></svg><b>一起放入两张素材</b></div>
+        </div>
+        <div id="busyCard" hidden role="status"><img id="busyThumb" hidden alt=""><span class="progress-symbol"></span><div><strong id="busyTitle">正在本机处理</strong><p id="busyText"></p></div><button id="stopImport" class="secondary">取消</button></div>
+        <div id="toast" hidden role="status"></div>
+      </div>
+      <div class="viewbar">
+        <div class="view-left"><svg class="icon " aria-hidden="true"><use href="#i-aspect-ratio"/></svg><div class="select-box"><select id="aspect" aria-label="画幅"><option value="base">原画幅</option><option value="wide">横屏 16:9</option><option value="story">竖屏 9:16</option><option value="square">方形 1:1</option><option value="landscape">横版 3:2</option><option value="portrait">竖版 2:3</option><option value="four">横版 4:3</option><option value="post">竖版 4:5</option></select><svg class="icon select-arrow" aria-hidden="true"><use href="#i-chevron-down"/></svg></div><span id="canvasSize"></span></div>
+        <span id="toolHint">拖动人物，滚轮缩放</span>
+        <div class="zoom-group"><button id="zoomOut" class="ib " aria-label="缩小画布" title="缩小画布"><svg class="icon " aria-hidden="true"><use href="#i-minus"/></svg></button><button id="zoomLabel" title="点击适应窗口" aria-label="适应窗口">100%</button><button id="zoomIn" class="ib " aria-label="放大画布" title="放大画布"><svg class="icon " aria-hidden="true"><use href="#i-plus"/></svg></button><button id="zoomFit" class="ib " aria-label="适应窗口  0" title="适应窗口  0"><svg class="icon " aria-hidden="true"><use href="#i-frame"/></svg></button></div>
+      </div>
+      <section class="source-panel" aria-label="素材栏">
+        <div class="source" data-layer="base">
+  <button id="baseCard" class="layer-card" aria-label="选择场景背景" aria-pressed="false">
+    <span class="thumb"><img id="baseThumb" alt=""></span><span class="material-copy"><strong id="baseHeading">场景背景</strong><span id="baseName">背景图</span><small id="baseMeta"></small></span>
+  </button>
+  <div class="file-actions"><button id="importBase" class="replace-button" title="选择新的场景背景"><svg class="icon " aria-hidden="true"><use href="#i-photo-plus"/></svg><span>换背景</span></button><button id="scenes" class="ib " aria-label="试试内置场景" title="试试内置场景"><svg class="icon " aria-hidden="true"><use href="#i-down"/></svg></button></div>
+  <input hidden type="file" accept="image/png,image/jpeg,image/webp,image/bmp,.bmp" id="baseFile">
+</div>
+        <button id="swapLayers" class="ib " aria-label="互换两张素材" title="互换两张素材"><svg class="icon " aria-hidden="true"><use href="#i-shuffle"/></svg></button>
+        <div class="source" data-layer="top">
+  <button id="topCard" class="layer-card" aria-label="选择人物素材" aria-pressed="false">
+    <span class="thumb"><img id="topThumb" alt=""></span><span class="material-copy"><strong id="topHeading">人物素材</strong><span id="topName">人物图</span><small id="topMeta"></small></span>
+  </button>
+  <div class="file-actions"><button id="importTop" class="replace-button" title="选择新的人物素材"><svg class="icon " aria-hidden="true"><use href="#i-photo-plus"/></svg><span>换人物</span></button><button id="cutShortcut" class="ib " aria-label="更改人物去底方式" title="更改人物去底方式"><svg class="icon " aria-hidden="true"><use href="#i-cut"/></svg></button></div>
+  <input hidden type="file" accept="image/png,image/jpeg,image/webp,image/bmp,.bmp" id="topFile">
+</div>
+      </section>
+      <div class="status-bar"><div class="connection"><i></i><span id="engineState">本机处理</span></div><span id="statusText" role="status">正在准备画布…</span><span id="draftState"></span></div>
+    </section>
+    <aside class="settings-panel" aria-label="效果与调整">
+      <div class="pane-title">
+        <h2 id="sideTitle"><svg class="icon " aria-hidden="true"><use href="#i-adjustments-horizontal"/></svg><span id="panelTitle">光影与风格</span></h2>
+        <button id="aiTab" title="可选的联网生图服务"><svg class="icon " aria-hidden="true"><use href="#i-cloud"/></svg>联网创作</button>
+        <button id="manualTab" hidden><svg class="icon " aria-hidden="true"><use href="#i-back"/></svg>回到本机</button>
+      </div>
+      <section id="aiPanel" class="panel-scroll ai-panel" hidden aria-labelledby="aiTab">
+        <div class="ai-fields">
+          <div class="ai-task-group"><label class="field-label" for="aiTask">创作任务</label>
+            <div class="task-select select-box"><svg class="icon task-glyph" aria-hidden="true"><use href="#i-layers-intersect"/></svg><select id="aiTask"><option value="blend">人物融合</option><option value="scene">生成背景</option></select><svg class="icon select-arrow" aria-hidden="true"><use href="#i-chevron-down"/></svg></div>
+            <p id="aiTaskHint" class="field-note">根据当前构图，协调人物与场景的色温、光影和边缘。</p>
+          </div>
+          <div class="prompt-group">
+            <div class="prompt-heading"><label class="field-label" id="aiPromptLabel" for="aiPrompt">想要什么效果？</label><span>选填</span></div>
+            <textarea id="aiPrompt" rows="4" maxlength="3000" placeholder="例如，让左边的窗光落在发梢，脸上的暗面柔和一点。"></textarea>
+            <div class="prompt-options" aria-label="快捷描述">
+              <button data-ai-prompt="保留人物的五官和服装，让朝向光源的发梢带一点细亮边。">发梢轮廓光</button>
+              <button data-ai-prompt="让人物自然融入环境光，肤色柔和、阴影有层次。">柔和自然光</button>
+            </div>
+          </div>
+          <div class="provider-row"><label class="field-label" for="aiProvider">生成方式</label><div class="select-box"><select id="aiProvider"><option value="codex">本机 Codex</option><option value="api">OpenAI API</option></select><svg class="icon select-arrow" aria-hidden="true"><use href="#i-chevron-down"/></svg></div></div>
+          <div id="aiQualityField" class="quality-row" hidden><label class="field-label" for="aiQuality">生成质量</label><div class="select-box"><select id="aiQuality"><option value="medium">标准</option><option value="high">精细</option></select><svg class="icon select-arrow" aria-hidden="true"><use href="#i-chevron-down"/></svg></div></div>
+          <div class="generate-area">
+            <div class="run-actions"><button id="aiRun" class="primary generate-button"><svg class="icon " aria-hidden="true"><use href="#i-wand"/></svg>交给 Codex</button>
+            <button id="aiDemo" class="demo-link">看示例效果<svg class="icon " aria-hidden="true"><use href="#i-arrow-right"/></svg></button></div>
+            <button id="aiCancel" class="secondary cancel-button" hidden>取消生成</button>
+            <p id="aiDisclosure">在 Codex 草稿中点“发送”后开始生成。结果就绪后会回到画布。</p>
+            <p id="aiStatus" role="status" aria-live="polite"></p>
+          </div>
+          <div id="aiResultActions" class="result-actions" hidden><button id="aiAccept" class="primary"><svg class="icon " aria-hidden="true"><use href="#i-check"/></svg>采用成图</button><button id="aiDiscard" class="secondary">放弃结果</button></div>
+        </div>
+        <div class="connection-section">
+          <div class="connection-head"><svg class="icon " aria-hidden="true"><use href="#i-link"/></svg><span id="aiConnection">正在检查 AI 连接…</span><button id="aiSettings" class="text-action">API 设置</button></div>
+        </div>
+      </section>
+      <section id="manualPanel" aria-label="本机编辑">
+        <section id="portraitSettings">
+          <button id="smart" class="smart" title="重新读取场景光线并按所选风格融合，保留构图与笔触">
+            <svg class="icon " aria-hidden="true"><use href="#i-wand"/></svg>智能溶图
+            <svg aria-hidden="true" class="ribbon" viewBox="0 0 312 60" preserveAspectRatio="none">
+              <path d="M -25 12 C 12 4 37 63 89 63 M 202 72 C 258 54 290 13 326 -10"/><path d="M -25 16 C 12 6 37 58 89 65 M 202 70 C 258 46 290 21 326 -5"/><path d="M -25 20 C 12 8 37 53 89 67 M 202 68 C 258 38 290 29 326 0"/><path d="M -25 24 C 12 10 37 48 89 69 M 202 66 C 258 30 290 37 326 5"/><path d="M -25 28 C 12 12 37 43 89 71 M 202 64 C 258 22 290 45 326 10"/><path d="M -25 32 C 12 14 37 38 89 73 M 202 62 C 258 14 290 53 326 15"/><path d="M -25 36 C 12 16 37 33 89 75 M 202 60 C 258 6 290 61 326 20"/><path d="M -25 40 C 12 18 37 28 89 77 M 202 58 C 258 -2 290 69 326 25"/><path d="M -25 44 C 12 20 37 23 89 79 M 202 56 C 258 -10 290 77 326 30"/>
+            </svg>
+          </button>
+          <div class="look-head"><h3>画面风格</h3><button class="text-action" id="gallery"><svg class="icon " aria-hidden="true"><use href="#i-grid"/></svg>放大挑选</button></div>
+          <div id="looks" class="looks" role="group" aria-label="选择画面风格"></div>
+          <div id="legacyHint" hidden>这是早期工程。点「智能溶图」体验新光影，可随时撤销。</div>
+        </section>
+        <section id="photoModes" hidden>
+          <h3>融合方式</h3>
+          <div class="gradients">
+            <button data-mode="horizontal"><i class="grad horizontal"></i>左右</button><button data-mode="vertical"><i class="grad vertical"></i>上下</button><button data-mode="radial"><i class="grad radial"></i>中心</button><button data-mode="overlay"><i class="grad overlay"></i>叠加</button>
+          </div>
+          <div class="row"><label for="invert">反转方向</label><input type="checkbox" role="switch" id="invert"></div>
+        </section>
+        <div class="editTabs" role="tablist" aria-label="微调工具">
+          <button data-edit="light" role="tab" aria-selected="true">光影</button>
+          <button data-edit="finish" role="tab" aria-selected="false">氛围</button>
+          <button data-edit="place" role="tab" aria-selected="false">构图</button>
+          <button data-edit="matte" role="tab" aria-selected="false">抠图</button>
+        </div>
+        <div class="edit-body">
+          <section id="photoSettings" hidden>
+            <div class="knob "><div><label for="position">过渡位置</label><output id="positionValue" for="position"></output></div><input type="range" id="position" min="0" max="100" step="1" title="双击滑块恢复默认值"></div><div class="knob "><div><label for="softness">边缘柔和</label><output id="softnessValue" for="softness"></output></div><input type="range" id="softness" min="0" max="100" step="1" title="双击滑块恢复默认值"></div><div class="knob "><div><label for="opacity">叠图不透明度</label><output id="opacityValue" for="opacity"></output></div><input type="range" id="opacity" min="0" max="100" step="1" title="双击滑块恢复默认值"></div>
+          </section>
+          <section data-page="light">
+            <div class="row illumination"><label for="lightDirection">光源方向</label>
+              <div class="select-box"><select id="lightDirection" aria-label="光源方向"><option value="auto">跟随场景</option><option value="left">左侧来光</option><option value="right">右侧来光</option><option value="top">上方来光</option><option value="manual">手动放置</option></select><svg class="icon select-arrow" aria-hidden="true"><use href="#i-chevron-down"/></svg></div>
+              <button class="ib" data-tool="light" title="在画布上拖动光源" aria-label="在画布上拖动光源"><svg class="icon " aria-hidden="true"><use href="#i-sun"/></svg></button>
+            </div>
+            <div class="knob strong"><div><label for="strength">融合强度</label><output id="strengthValue" for="strength"></output></div><input type="range" id="strength" min="0" max="100" step="1" title="双击滑块恢复默认值"></div>
+            <div class="knob "><div><label for="face">脸部提亮</label><button id="toneTool" data-tool="tone" class="text-action" title="涂抹人物，局部提亮或压暗  H"><svg class="icon " aria-hidden="true"><use href="#i-brush"/></svg>局部补光</button><output id="faceValue" for="face"></output></div><input type="range" id="face" min="0" max="100" step="1" title="双击滑块恢复默认值"></div>
+            <div class="knob "><div><label for="ambient">环境色</label><output id="ambientValue" for="ambient"></output></div><input type="range" id="ambient" min="0" max="100" step="1" title="双击滑块恢复默认值"></div>
+            <div class="knob "><div><label for="shadow">暗面深浅</label><output id="shadowValue" for="shadow"></output></div><input type="range" id="shadow" min="0" max="100" step="1" title="双击滑块恢复默认值"></div>
+            <div class="knob "><div><label for="rim">发梢与轮廓光</label><output id="rimValue" for="rim"></output></div><input type="range" id="rim" min="0" max="100" step="1" title="双击滑块恢复默认值"></div>
+            <div class="knob "><div><label for="volume">立体光影</label><output id="volumeValue" for="volume"></output></div><input type="range" id="volume" min="0" max="100" step="1" title="双击滑块恢复默认值"></div>
+            <div class="knob "><div><label for="ground">落地阴影</label><output id="groundValue" for="ground"></output></div><input type="range" id="ground" min="0" max="100" step="1" title="双击滑块恢复默认值"></div>
+            <div class="duo"><button class="secondary" data-tool="face"><svg class="icon " aria-hidden="true"><use href="#i-focus-2"/></svg>标记脸部</button><button class="secondary" id="resetLighting"><svg class="icon " aria-hidden="true"><use href="#i-reset"/></svg>还原光影</button></div>
+          </section>
+          <section data-page="finish" hidden>
+            <div class="knob "><div><label for="grade">风格浓度</label><output id="gradeValue" for="grade"></output></div><input type="range" id="grade" min="0" max="100" step="1" title="双击滑块恢复默认值"></div><div class="knob "><div><label for="exposure">人物亮度</label><output id="exposureValue" for="exposure"></output></div><input type="range" id="exposure" min="-100" max="100" step="1" title="双击滑块恢复默认值"></div><div class="knob temperature"><div><label for="warmth">冷暖</label><output id="warmthValue" for="warmth"></output></div><input type="range" id="warmth" min="-100" max="100" step="1" title="双击滑块恢复默认值"></div>
+            <div class="knob "><div><label for="bloom">柔光</label><output id="bloomValue" for="bloom"></output></div><input type="range" id="bloom" min="0" max="100" step="1" title="双击滑块恢复默认值"></div><div class="knob "><div><label for="shafts">光束</label><output id="shaftsValue" for="shafts"></output></div><input type="range" id="shafts" min="0" max="100" step="1" title="双击滑块恢复默认值"></div><div class="knob "><div><label for="blur">背景虚化</label><output id="blurValue" for="blur"></output></div><input type="range" id="blur" min="0" max="100" step="1" title="双击滑块恢复默认值"></div><div class="knob "><div><label for="air">薄雾</label><output id="airValue" for="air"></output></div><input type="range" id="air" min="0" max="100" step="1" title="双击滑块恢复默认值"></div><div class="knob "><div><label for="grain">胶片颗粒</label><output id="grainValue" for="grain"></output></div><input type="range" id="grain" min="0" max="100" step="1" title="双击滑块恢复默认值"></div><div class="knob "><div><label for="detail">线条细节</label><output id="detailValue" for="detail"></output></div><input type="range" id="detail" min="0" max="100" step="1" title="双击滑块恢复默认值"></div>
+            <button class="secondary full" id="resetFinish"><svg class="icon " aria-hidden="true"><use href="#i-reset"/></svg>还原氛围</button>
+          </section>
+          <section data-page="place" hidden>
+            <div class="row selection"><span>正在调整</span><div class="seg"><button data-layer-choice="base">背景</button><button data-layer-choice="top">人物</button></div></div>
+            <div class="knob "><div><label for="scale">素材大小</label><output id="scaleValue" for="scale"></output></div><input type="range" id="scale" min="10" max="300" step="1" title="双击滑块恢复默认值"></div><div class="knob "><div><label for="rotation">旋转</label><output id="rotationValue" for="rotation"></output></div><input type="range" id="rotation" min="-180" max="180" step="1" title="双击滑块恢复默认值"></div>
+            <div class="duo"><button class="secondary" id="mirror"><svg class="icon " aria-hidden="true"><use href="#i-mirror"/></svg>水平翻转</button><button class="secondary" id="recenter"><svg class="icon " aria-hidden="true"><use href="#i-reset"/></svg>位置复原</button></div>
+            <button id="fitSubject" class="secondary full"><svg class="icon " aria-hidden="true"><use href="#i-frame"/></svg>自动安放人物</button>
+            <div class="portrait-only">
+              <div class="sub-head"><h3>前后关系</h3><button class="text-action" data-tool="front"><svg class="icon " aria-hidden="true"><use href="#i-brush"/></svg>画前景</button></div>
+              <div class="knob "><div><label for="overlap">前景遮挡</label><output id="overlapValue" for="overlap"></output></div><input type="range" id="overlap" min="0" max="100" step="1" title="双击滑块恢复默认值"></div>
+              <button class="secondary full" id="autoFront"><svg class="icon " aria-hidden="true"><use href="#i-layers-intersect"/></svg>识别近处遮挡</button>
+              <p class="note" id="depthHint">向右拖动，让桌沿、栏杆等近处景物挡住人物。也可以直接在画面上涂出前景。</p>
+            </div>
+          </section>
+          <section data-page="matte" hidden>
+            <div class="row"><label for="cutout">人物去底</label>
+              <div class="select-box"><select id="cutout" aria-label="人物去底方式"><option value="auto">自动识别</option><option value="anime">立绘精抠</option><option value="photo">人像照片</option><option value="green">去除绿幕</option><option value="plain">纯色背景</option><option value="original">保留原图</option></select><svg class="icon select-arrow" aria-hidden="true"><use href="#i-chevron-down"/></svg></div>
+            </div>
+            <p id="cutoutHint" class="note"></p>
+            <div class="knob "><div><label for="edge">边缘柔和</label><output id="edgeValue" for="edge"></output></div><input type="range" id="edge" min="0" max="100" step="1" title="双击滑块恢复默认值"></div>
+            <div class="duo"><button data-tool="hide" aria-pressed="false" title="擦掉人物图内多余的部分"><svg class="icon " aria-hidden="true"><use href="#i-eraser"/></svg><span>擦除</span></button><button data-tool="restore" aria-pressed="false" title="恢复被抠掉的原图细节"><svg class="icon " aria-hidden="true"><use href="#i-brush"/></svg><span>恢复</span></button></div>
+            <button class="secondary full" id="showMask"><svg class="icon " aria-hidden="true"><use href="#i-eye"/></svg>查看并保存透明人物</button>
+            <p class="note">透明 PNG 直接沿用原有轮廓。带背景的插画可以选「立绘精抠」，照片可以选「人像照片」。</p>
+          </section>
+        </div>
+      </section>
+    </aside>
+  </main>
+  <input type="file" id="projectFile" accept=".diejing" hidden>
+  <dialog id="helpDialog" class="help-dialog" aria-labelledby="helpTitle"><form method="dialog" class="dialog-top"><h2 id="helpTitle">几步让人物入景</h2><button id="helpClose" class="ib " aria-label="关闭" title="关闭"><svg class="icon " aria-hidden="true"><use href="#i-x"/></svg></button></form><div class="dialog-body"><ol class="help-list"><li><b>换背景和人物</b><p>点画布下方的「换背景」「换人物」，或把两张图一起拖进来。带透明背景的 PNG 最快，普通插画和人像也可以试。</p></li><li><b>选一束适合她的光</b><p>图片放好后就会自动融合。可以直接换风格，也可以点「光源」到画面上拖动。点「智能溶图」能按当前风格重新调光，保留构图和笔触。</p></li><li><b>调整细节</b><p>选中素材后拖动，滚轮调整大小。双击画面或点「变换」可直接缩放、旋转。双击滑杆恢复初始值。用「局部补光」涂亮眼睛、发梢，也能压暗衣摆。桌沿等近处物体可以用「前景」盖到人物前面。</p></li><li><b>保存你的作品</b><p>「保存」生成可继续编辑的工程。「导出图片」可选 PNG 或 JPEG。想复用抠好的人物，可在「抠图」里单独保存透明 PNG。默认处理和草稿都在本机，联网创作需要单独打开。</p></li></ol>
+    <div class="shortcuts"><span>按住看原图<kbd>空格</kbd></span><span>拉线对比<kbd>C</kbd></span><span>专注画布<kbd>Tab</kbd></span><span>变换手柄<kbd>T</kbd></span><span>调画笔大小<kbd>[ / ]</kbd></span><span>移动 / 光源<kbd>V / L</kbd></span><span>擦除 / 恢复<kbd>E / B</kbd></span><span>前景画笔<kbd>F</kbd></span><span>局部补光<kbd>H</kbd></span><span>放大查看<kbd>Ctrl + 滚轮</kbd></span><span>平移视图<kbd>鼠标中键</kbd></span><span>撤销 / 重做<kbd>Ctrl + Z / Y</kbd></span><span>保存工程<kbd>Ctrl + S</kbd></span></div></div></dialog>
+  <dialog id="looksDialog" class="wide-dialog" aria-labelledby="looksTitle"><form method="dialog" class="dialog-top"><h2 id="looksTitle">选择画面风格</h2><button id="looksClose" class="ib " aria-label="关闭" title="关闭"><svg class="icon " aria-hidden="true"><use href="#i-x"/></svg></button></form><div class="dialog-body"><div id="largeLooks" class="looks large-looks"></div></div></dialog>
+  <dialog id="draftsDialog" class="" aria-labelledby="draftsTitle"><form method="dialog" class="dialog-top"><h2 id="draftsTitle">本机草稿</h2><button id="draftsClose" class="ib " aria-label="关闭" title="关闭"><svg class="icon " aria-hidden="true"><use href="#i-x"/></svg></button></form><div class="dialog-body"><div id="draftList"></div><div class="draft-foot"><label><input type="checkbox" id="autoDraft"> 自动留存最近 6 份草稿</label><p>草稿只存在本机，包含原始素材和编辑记录。重要作品请另存为工程。</p></div></div></dialog>
+  <dialog id="examplesDialog" class="examples-dialog" aria-labelledby="examplesTitle"><form method="dialog" class="dialog-top"><h2 id="examplesTitle">试试其他场景</h2><button id="examplesClose" class="ib " aria-label="关闭" title="关闭"><svg class="icon " aria-hidden="true"><use href="#i-x"/></svg></button></form><div class="dialog-body"><div class="examples"><button data-example="window-room.jpg"><img src="assets/window-room.jpg" alt="" loading="lazy"><span>海边的咖啡馆</span></button><button data-example="base.jpg"><img src="assets/base.jpg" alt="" loading="lazy"><span>日照雪山</span></button><button data-example="top.jpg"><img src="assets/top.jpg" alt="" loading="lazy"><span>雾中森林</span></button></div><p class="note">只更换背景，保留当前人物和修边记录。</p><button id="restoreExample" class="secondary full"><svg class="icon " aria-hidden="true"><use href="#i-reset"/></svg>恢复整套窗边示例</button></div></dialog>
+  <dialog id="matteDialog" class="wide-dialog" aria-labelledby="matteTitle"><form method="dialog" class="dialog-top"><h2 id="matteTitle">检查人物轮廓</h2><button id="matteClose" class="ib " aria-label="关闭" title="关闭"><svg class="icon " aria-hidden="true"><use href="#i-x"/></svg></button></form><div class="dialog-body"><div id="checkSurface"><canvas id="matteCanvas" aria-label="人物轮廓，可移动鼠标放大查看"></canvas><canvas id="matteLens" aria-hidden="true" width="340" height="340" hidden></canvas></div><div class="swatches"><button data-check="grid">透明格</button><button data-check="black">深色</button><button data-check="white">浅色</button><button data-check="pink">洋红</button></div>
+      <p class="note" id="inspectHint">在人物上移动鼠标，可以放大查看边缘。</p></div>
+    <div class="dialog-footer"><div class="matte-detail"><strong id="matteSize"></strong><span id="matteDetail">保留原色与修边笔触，换个场景直接用。</span></div>
+      <button class="secondary" id="matteEdit">继续修边</button>
+      <button class="primary" id="saveSubject"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg><span>保存透明人物</span></button>
+    </div></dialog>
+  <dialog id="exportDialog" aria-labelledby="exportTitle">
+    <form method="dialog" class="dialog-top"><h2 id="exportTitle">导出成图</h2><button data-close class="icon-button" aria-label="关闭导出窗口"><svg class="icon"><use href="#i-x"/></svg></button></form>
+    <div class="export-body">
+      <canvas id="exportPreview" aria-label="成图预览"></canvas>
+      <div class="export-dims"><span>图片尺寸</span><span id="exportSize"></span></div>
+      <p id="resolutionNote" hidden>成图长边最多为 4096 像素。保存工程可保留两张原始图片。</p>
+      <label for="exportScale" id="sizeCaption">导出尺寸</label>
+      <div class="select-box"><select id="exportScale" aria-label="导出尺寸"><option value="1">原尺寸</option><option value="0.5">缩小至 50%</option><option value="2">放大至 2 倍</option><option value="max">长边 4096 像素</option></select><svg class="icon select-arrow" aria-hidden="true"><use href="#i-chevron-down"/></svg></div>
+      <label for="exportFormat">文件格式</label>
+      <div class="select-box"><select id="exportFormat"><option value="png">PNG · 高清无损</option><option value="jpeg">JPEG · 适合分享</option></select><svg class="icon select-arrow"><use href="#i-chevron-down"/></svg></div>
+    </div>
+    <div class="dialog-footer"><form method="dialog"><button data-close class="secondary">取消</button></form><button id="confirmExport" class="primary"><svg class="icon"><use href="#i-download"/></svg>保存图片</button></div>
+  </dialog>
+</body>
+</html>

@@ -1,0 +1,13 @@
+PP-HumanSeg, OpenCV Zoo / PaddlePaddle, floating-point model (2023-03).
+Source: https://github.com/opencv/opencv_zoo/tree/main/models/human_segmentation_pphumanseg
+Model download: https://huggingface.co/opencv/human_segmentation_pphumanseg
+Original model name: human_segmentation_pphumanseg_2023mar.onnx
+SHA-256: 552d8a984054e59b5d773d24b9b12022b22046ceb2bbc4c9aaeaceb36a9ddf24
+Apache License 2.0; see PPHumanSeg-LICENSE.txt.
+
+ONNX Runtime Web 1.20.1, Microsoft Corporation.
+Source: https://github.com/microsoft/onnxruntime/tree/v1.20.1
+Distribution: https://registry.npmjs.org/onnxruntime-web/-/onnxruntime-web-1.20.1.tgz
+ort-api.js is dist/ort.wasm.min.mjs, ort-module.js is dist/ort-wasm-simd-threaded.mjs,
+and ort.wasm is dist/ort-wasm-simd-threaded.wasm. Only filenames were changed.
+MIT License; see ORT-LICENSE.txt and ORT-THIRDPARTY.txt.
